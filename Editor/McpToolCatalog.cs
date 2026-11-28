@@ -102,6 +102,7 @@ namespace WasimDevelopment.UnityMcpBridge
                         "path", "expectedSha256", "newContent", "summary"))
             };
             ExtendedToolCatalog.AppendCatalog(tools);
+            McpExtensionRegistry.AppendCatalog(tools);
             return tools;
         }
 

@@ -1,3 +1,10 @@
+## Optional MCP tool extension registration — 2026-11-28 (Unity validation pending)
+
+- Added a public, Editor-only `McpExtensionRegistry` for third-party Git UPM extensions; tools use the `unity_ext_` namespace, append dynamically to MCP `tools/list`, and dispatch on the Unity main thread through the existing companion.
+- Added a shared permission gate for reviewed extension write proposals. Installing the core package **does not install ProBuilder** or any extension.
+- Updated the 49-tool EditMode contract test to allow additional optional tools while verifying all 49 built-in tools still exist. No standalone Unity compilation or end-to-end ProBuilder test has been run for this change.
+- Initial optional consumer: [MCP2UNITY-ProBuilderExtension](https://github.com/MusafirEx/MCP2UNITY-ProBuilderExtension).
+
 ## Unity 2022.3 compilation compatibility fix — 2026-11-19
 
 - Fixed `CS0117` in `Editor/ImageTextReader.cs` by replacing the unavailable `PackageInfo.FindForPackageName` call with `PackageInfo.GetAllRegisteredPackages().FirstOrDefault(...)`, which is already used elsewhere in the package.
