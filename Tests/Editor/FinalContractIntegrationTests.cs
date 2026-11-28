@@ -53,7 +53,8 @@ namespace WasimDevelopment.UnityMcpBridge.Tests
             Assert.IsFalse(string.IsNullOrWhiteSpace(description));
             Assert.IsTrue(description.Contains("49 MCP tools"), "UPM must advertise all tools.");
             string[] advertised = McpToolCatalog.Build().OfType<JObject>()
-                .Select(tool => (string)tool["name"]).ToArray();
+                .Select(tool => (string)tool["name"])
+                .Where(name => !name.StartsWith("unity_ext_", StringComparison.Ordinal)).ToArray();
             string[] described = Regex.Matches(description, @"\bunity_[a-z0-9_]+\b")
                 .Cast<Match>().Select(match => match.Value).ToArray();
             Assert.AreEqual(49, described.Length, "UPM description must list 49 tool identifiers.");
@@ -66,8 +67,9 @@ namespace WasimDevelopment.UnityMcpBridge.Tests
         {
             JArray tools = McpToolCatalog.Build();
             string[] names = tools.Select(x => (string)x["name"]).ToArray();
-            Assert.AreEqual(49, names.Length, "The advertised MCP surface changed.");
-            Assert.AreEqual(49, names.Distinct(StringComparer.Ordinal).Count());
+            Assert.GreaterOrEqual(names.Length, 49, "The built-in MCP surface was reduced.");
+            Assert.AreEqual(49, names.Count(name => !name.StartsWith("unity_ext_", StringComparison.Ordinal)));
+            Assert.AreEqual(names.Length, names.Distinct(StringComparer.Ordinal).Count());
             Assert.IsTrue(names.All(x => x.StartsWith("unity_", StringComparison.Ordinal)));
         }
 
@@ -188,7 +190,8 @@ namespace WasimDevelopment.UnityMcpBridge.Tests
             JObject status = (JObject)UnityToolExecutor.Execute(
                 "unity_get_status", new JObject());
             Assert.AreEqual("0.5.4", (string)status["bridgeVersion"]);
-            Assert.AreEqual(49, (int)status["advertisedToolCount"]);
+            Assert.AreEqual(McpToolCatalog.Build().Count, (int)status["advertisedToolCount"]);
+            Assert.GreaterOrEqual((int)status["advertisedToolCount"], 49);
             CollectionAssert.AreEquivalent(
                 McpToolCatalog.Build().Select(x => (string)x["name"]).ToArray(),
                 ((JArray)status["advertisedTools"]).Values<string>().ToArray());
