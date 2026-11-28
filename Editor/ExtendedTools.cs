@@ -37,7 +37,10 @@ namespace WasimDevelopment.UnityMcpBridge
                 case "unity_propose_editor_action": return EditorActions.Propose(args);
                 case "unity_get_editor_actions": return EditorActions.List();
                 case "unity_get_test_results": return EditorActions.TestResults();
-                default: throw new ArgumentException("Unknown Unity MCP tool: " + name);
+                default:
+                    if (McpExtensionRegistry.TryExecute(name, args, out JToken extensionResult))
+                        return extensionResult;
+                    throw new ArgumentException("Unknown Unity MCP tool: " + name);
             }
         }
 
