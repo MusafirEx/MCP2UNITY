@@ -22,6 +22,12 @@ MCP2UNITY restarts the original Wasim Unity MCP Bridge from its **v0.5.1** sourc
 - Add only narrow communication patches for MCP image envelopes, JSON array preservation, request expiry, and no replay of interrupted operations.
 - Require local review for scene/script change sets and Editor actions. Neither can be approved remotely.
 
+## Optional MCP extensions
+
+MCP2UNITY is independent of ProBuilder and does not require it to install, compile, or run. Optional packages can register additional Editor tools through the public `McpExtensionRegistry.Register` API; the existing PowerShell companion automatically serves the updated tool catalogue. Only tools from installed extensions are advertised. Extension edits must be proposed for **local approval**, and extension tool names use the `unity_ext_` prefix to avoid collisions. Unity's normal `com.unity.probuilder` package is not pulled into this core package.
+
+For optional mesh creation, inspection and reviewed face extrusion, first install MCP2UNITY, then Unity ProBuilder, then [MCP2UNITY-ProBuilderExtension](https://github.com/MusafirEx/MCP2UNITY-ProBuilderExtension). See the extension README for installation and review instructions. Users who do not edit ProBuilder meshes should install only MCP2UNITY.
+
 ## Install from GitHub (UPM)
 
 1. Back up the project. Remove the old `com.wasimdevelopment.unity-mcp-bridge` package if it is installed; both packages retain the same Editor assembly name and must **not** be installed together.
