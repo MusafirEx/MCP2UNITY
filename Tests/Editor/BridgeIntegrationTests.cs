@@ -962,8 +962,16 @@ namespace WasimDevelopment.UnityMcpBridge.Tests
         [Test]
         public void UiPhase3CatalogAdvertisesAdvancedControlsAndSafeActions()
         {
+            // The catalog is extensible (including optional ProBuilder tools).
+            // Do not pin the total to the original 49-tool Phase 3 baseline.
             var tools = McpToolCatalog.Build().OfType<JObject>().ToDictionary(t => (string)t["name"]);
-            Assert.AreEqual(49, tools.Count);
+            Assert.GreaterOrEqual(tools.Count, 49,
+                "The original Phase 3 catalog baseline must remain available.");
+            foreach (string name in new[] {
+                "unity_get_status", "unity_set_transform", "unity_create_ui",
+                "unity_bind_button_event", "unity_delete_gameobject"
+            })
+                Assert.IsTrue(tools.ContainsKey(name), "Missing required tool: " + name);
             foreach (string name in new[] { "unity_bind_button_event", "unity_delete_gameobject" })
             {
                 Assert.IsFalse(tools[name]["annotations"]["readOnlyHint"].Value<bool>());
