@@ -962,11 +962,21 @@ namespace WasimDevelopment.UnityMcpBridge.Tests
         [Test]
         public void UiPhase3CatalogAdvertisesAdvancedControlsAndSafeActions()
         {
-            // The catalog is extensible (including optional ProBuilder tools).
-            // Do not pin the total to the original 49-tool Phase 3 baseline.
-            var tools = McpToolCatalog.Build().OfType<JObject>().ToDictionary(t => (string)t["name"]);
-            Assert.GreaterOrEqual(tools.Count, 49,
-                "The original Phase 3 catalog baseline must remain available.");
+            // MCP2UNITY Core runs without the optional ProBuilder extension.
+            // When installed, ProBuilder registers 32 additional unity_ext_prob_* tools.
+            var tools = McpToolCatalog.Build().OfType<JObject>()
+                .ToDictionary(t => (string)t["name"]);
+            string[] coreTools = tools.Keys
+                .Where(name => !name.StartsWith("unity_ext_prob_", StringComparison.Ordinal))
+                .ToArray();
+            string[] proBuilderTools = tools.Keys
+                .Where(name => name.StartsWith("unity_ext_prob_", StringComparison.Ordinal))
+                .ToArray();
+            Assert.GreaterOrEqual(coreTools.Length, 49,
+                "MCP2UNITY Core should retain its original Phase 3 tools.");
+            if (proBuilderTools.Length != 0)
+                Assert.GreaterOrEqual(proBuilderTools.Length, 32,
+                    "An installed ProBuilder extension must advertise its full tool set.");
             foreach (string name in new[] {
                 "unity_get_status", "unity_set_transform", "unity_create_ui",
                 "unity_bind_button_event", "unity_delete_gameobject"
